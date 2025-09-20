@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "314686717823",
+    "project_id": "insta-52c87",
+    "storage_bucket": "insta-52c87.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314686717823:android:75ec0e6767906c3887e44a",
+        "android_client_info": {
+          "package_name": "com.example.insta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBW01wcpvFzEXIQ22e3e_K1jxUwj3_asDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
