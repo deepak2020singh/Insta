@@ -90,6 +90,9 @@ import com.example.insta.presentation.screen.viewModel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
 
+                
+           
+              
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -178,8 +181,6 @@ fun ProfileScreen(
                 }
             }
         }
-
-
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -352,6 +353,7 @@ fun ProfileScreen(
                 }
 
                 ProfileHighlightsSection()
+
                 // Posts
                 if (posts.isEmpty()) {
                     Text(
@@ -360,6 +362,8 @@ fun ProfileScreen(
                         color = Color.Gray
                     )
                 } else {
+                    var showFullScreenImage by remember { mutableStateOf(false) }
+                    var selectedImage by remember { mutableStateOf<String?>(null) }
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(3),
                         modifier = Modifier
@@ -370,27 +374,98 @@ fun ProfileScreen(
                     ) {
                         posts.forEach { post ->
                             items(post.imageBase64) { base64 ->
-                                ImageUtils.base64ToBitmap(base64)?.let { bitmap ->
-                                    Image(
-                                        bitmap = bitmap.asImageBitmap(),
-                                        contentDescription = "Post Image",
-                                        modifier = Modifier
-                                            .aspectRatio(1f)
-                                            .background(Color.Gray),
-                                        contentScale = ContentScale.Crop
-                                    )
+                                ImageCard(base64, onItemClick = {
+                                    selectedImage = base64
+                                    showFullScreenImage = true
+                                })
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = showFullScreenImage,
+                        enter = fadeIn(animationSpec = tween(300)) + scaleIn(
+                            initialScale = 0.8f,
+                            animationSpec = tween(300)
+                        ),
+                        exit = fadeOut(animationSpec = tween(300)) + scaleOut(
+                            targetScale = 0.8f,
+                            animationSpec = tween(300)
+                        ),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.7f))
+                                .clickable { showFullScreenImage = false }
+                        ) {
+                            if (showFullScreenImage) {
+                                selectedImage?.let {
+                                    FullScreenImage(it) {
+                                        showFullScreenImage = false
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
 
 }
 
+@Composable
+fun ImageCard(x0: String, onItemClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .clickable { onItemClick() },
+        shape = RoundedCornerShape(4.dp)
+    ) {
+        ImageUtils.base64ToBitmap(x0)?.let {
+            Image(
+                bitmap = it.asImageBitmap(),
+                contentDescription = "Post Image",
+                modifier = Modifier
+                    .aspectRatio(1f)
+                    .background(Color.Gray),
+                contentScale = ContentScale.Crop
+            )
+        }
+    }
+}
 
+
+@Composable
+fun FullScreenImage(
+    image: String,
+    onDismiss: () -> Unit
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        // Clickable background area (outside the image)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable { onDismiss() }
+        )
+        ImageUtils.base64ToBitmap(image)?.asImageBitmap()?.let {
+            Image(
+                bitmap = it,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize(0.9f) // Leave some margin
+                    .clip(RoundedCornerShape(16.dp))
+            )
+        }
+    }
+}
 
 
 @Composable
@@ -447,7 +522,16 @@ fun HighlightItem(title: String) {
             modifier = Modifier.padding(top = 4.dp)
         )
     }
-}
+}    
+
+
+
+
+
+
+
+
+
 
 
 
