@@ -1,6 +1,3 @@
-package com.example.insta.data.repositoryImpl
-
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -24,8 +21,7 @@ import java.io.ByteArrayOutputStream
 class PostRepositoryImpl(
     private val db: FirebaseFirestore,
     private val auth: FirebaseAuth
-) : PostRepository
-{
+) : PostRepository {
 
     private val postsCollection = db.collection("posts")
 
@@ -92,7 +88,7 @@ class PostRepositoryImpl(
                         docRef, mapOf(
                             "likes" to updatedLikes,
                             "likesCount" to updatedLikes.size,
-                            "isLiked" to true
+                            "isLiked" to true // CRITICAL: Update isLiked field
                         )
                     )
                 }
@@ -114,7 +110,7 @@ class PostRepositoryImpl(
                         docRef, mapOf(
                             "likes" to updatedLikes,
                             "likesCount" to updatedLikes.size,
-                            "isLiked" to false
+                            "isLiked" to false // CRITICAL: Update isLiked field
                         )
                     )
                 }
@@ -127,7 +123,6 @@ class PostRepositoryImpl(
     override suspend fun savePostLocally(post: Post) {
         throw NotImplementedError("savePostLocally is not implemented")
     }
-
 
     override fun getCommentsForPost(postId: String): Flow<List<Comment>> = callbackFlow {
         val commentsCollection = postsCollection.document(postId).collection("comments")
