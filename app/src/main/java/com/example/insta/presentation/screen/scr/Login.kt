@@ -1,37 +1,60 @@
 package com.example.insta.presentation.screen.scr
 
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.insta.R
+import com.example.insta.common.InstagramTextField
 import com.example.insta.presentation.screen.viewModel.AuthUiState
 import com.example.insta.presentation.screen.viewModel.AuthViewModel
 import kotlinx.coroutines.delay
 
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     viewModel: AuthViewModel,
@@ -45,7 +68,6 @@ fun LoginScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Handle navigation after successful login
     LaunchedEffect(uiState) {
         when (uiState) {
             is AuthUiState.LoginSuccess -> {
@@ -55,14 +77,18 @@ fun LoginScreen(
             is AuthUiState.Error -> {
                 snackbarHostState.showSnackbar((uiState as AuthUiState.Error).message)
             }
-            else -> {
-
-            } // No action for other states
+            else -> {}
         }
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.imePadding()
+            )
+        },
+        containerColor = Color.White
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -70,72 +96,49 @@ fun LoginScreen(
                 .background(Color.White)
                 .padding(paddingValues)
                 .padding(horizontal = 32.dp)
-                .padding(top = 40.dp),
+                .verticalScroll(rememberScrollState())
+                .imePadding(),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Instagram Logo
-            Image(
-                painter = painterResource(id = R.drawable.instagram),
-                contentDescription = "Instagram Logo",
-                modifier = Modifier
-                    .size(80.dp)
-                    .padding(bottom = 32.dp),
-                contentScale = ContentScale.Fit
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = "Instagram",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF262626),
+                modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            // Email TextField
-            OutlinedTextField(
+            InstagramTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email or username") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp)),
-                colors = TextFieldDefaults.colors(
-                    unfocusedContainerColor = Color(0xFFFAFAFA),
-                    focusedContainerColor = Color(0xFFFAFAFA),
-                    unfocusedIndicatorColor = Color(0xFFDBDBDB),
-                    focusedIndicatorColor = Color(0xFF737373)
-                ),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Password TextField with visibility toggle
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Password") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp)),
-                colors = TextFieldDefaults.colors(
-                    unfocusedContainerColor = Color(0xFFFAFAFA),
-                    focusedContainerColor = Color(0xFFFAFAFA),
-                    unfocusedIndicatorColor = Color(0xFFDBDBDB),
-                    focusedIndicatorColor = Color(0xFF737373)
-                ),
-                visualTransformation = if (passwordVisible) VisualTransformation.None
-                else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            imageVector = if (passwordVisible) Icons.Filled.Home
-                            else Icons.Filled.Settings,
-                            contentDescription = "Toggle password visibility"
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true
+                placeholder = "Email or username",
+                keyboardType = KeyboardType.Email
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Forgot password text
+            InstagramTextField(
+                value = password,
+                onValueChange = { password = it },
+                placeholder = "Password",
+                keyboardType = KeyboardType.Password,
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Outlined.Close else Icons.Outlined.Phone,
+                            contentDescription = "Toggle password visibility",
+                            tint = Color(0xFF737373)
+                        )
+                    }
+                },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             Text(
                 text = "Forgot password?",
                 color = Color(0xFF0095F6),
@@ -149,7 +152,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Log In Button
             Button(
                 onClick = {
                     if (email.isNotBlank() && password.isNotBlank()) {
@@ -159,50 +161,32 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(12.dp)),
                 enabled = email.isNotBlank() && password.isNotBlank() && uiState != AuthUiState.Loading,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    disabledContainerColor = Color(0xFFB2DFFC)
-                ),
-                contentPadding = PaddingValues(0.dp)
+                    containerColor = Color(0xFF0095F6),
+                    contentColor = Color.White,
+                    disabledContainerColor = Color(0xFFB2DFFC),
+                    disabledContentColor = Color.White
+                )
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            brush = if (email.isNotBlank() && password.isNotBlank()) {
-                                Brush.linearGradient(
-                                    colors = listOf(Color(0xFF405DE6), Color(0xFF5851DB), Color(0xFF833AB4))
-                                )
-                            } else {
-                                Brush.linearGradient(
-                                    colors = listOf(Color(0xFFB2DFFC), Color(0xFFB2DFFC))
-                                )
-                            }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (uiState == AuthUiState.Loading) {
-                        CircularProgressIndicator(
-                            color = Color.White,
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(
-                            text = "Log In",
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                if (uiState == AuthUiState.Loading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = "Log In",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Divider with OR text
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -216,6 +200,7 @@ fun LoginScreen(
                     text = "OR",
                     color = Color(0xFF737373),
                     fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
                 HorizontalDivider(
@@ -227,7 +212,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Sign Up section
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -247,7 +231,7 @@ fun LoginScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
