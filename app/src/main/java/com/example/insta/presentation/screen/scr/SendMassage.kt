@@ -2,6 +2,7 @@ package com.example.insta.presentation.screen.scr
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -176,6 +179,7 @@ fun ChatScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
         ) {
             if (isLoading || isUserLoading) {
                 CircularProgressIndicator(
@@ -208,7 +212,7 @@ fun ChatScreen(
                             .fillMaxWidth()
                             .padding(8.dp)
                     )
-                    Spacer(modifier = Modifier.height(27.dp))
+                    Spacer(modifier = Modifier.height(37.dp))
                 }
             }
         }
@@ -369,25 +373,61 @@ fun MessageInput(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextField(
             value = messageText,
             onValueChange = onMessageChange,
-            placeholder = { Text("Type a message...") },
-            modifier = Modifier.weight(1f),
+            placeholder = {
+                Text(
+                    "Type a message...",
+                    color = Color(0xFF8E8E93) // Instagram's placeholder gray
+                )
+            },
+            modifier = Modifier
+                .weight(1f)
+                .background(
+                    color = Color(0xFFF1F1F1), // Instagram's light gray background
+                    shape = RoundedCornerShape(24.dp) // Rounded corners
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color(0xFFE5E5EA), // Subtle border like Instagram
+                    shape = RoundedCornerShape(24.dp)
+                ),
+            colors = TextFieldDefaults.colors(
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            ),
             singleLine = false,
-            maxLines = 3
+            maxLines = 3,
+            shape = RoundedCornerShape(24.dp)
         )
 
         Spacer(modifier = Modifier.width(8.dp))
 
         IconButton(
             onClick = onSendMessage,
-            enabled = messageText.isNotBlank()
+            enabled = messageText.isNotBlank(),
+            modifier = Modifier
+                .size(40.dp)
+                .background(
+                    color = if (messageText.isNotBlank()) Color(0xFF0095F6) else Color(0xFFB0B0B0), // Instagram blue when active, gray when disabled
+                    shape = CircleShape
+                )
         ) {
-            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send message")
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Send,
+                contentDescription = "Send message",
+                tint = Color.White // White icon for contrast
+            )
         }
     }
 }
