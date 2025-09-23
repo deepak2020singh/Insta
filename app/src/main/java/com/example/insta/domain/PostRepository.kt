@@ -20,7 +20,7 @@ interface PostRepository {
     suspend fun addComment(postId: String, comment: Comment)
     suspend fun addReply(postId: String, parentCommentId: String, reply: Comment)
     suspend fun likeComment(postId: String, commentId: String, userId: String)
-    suspend fun unlikeComment(postId: String, commentId: String, userId: String)
+    suspend fun unlikeComment(postId: String, commentId: String, userId: String)   
 }
 
 
